@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mini Compilador en Python</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Mini Compilador</h1>
+
+        <form method="POST">
+            <label for="code">Código fuente:</label><br>
+            <textarea id="code" name="code" rows="6" cols="60" placeholder="Escribe tu código aquí...">{{ result.code if result.code else '' }}</textarea><br>
+            <div class="buttons-right">
+                <button type="submit">Compilar</button>
+                <button type="button" onclick="window.location.href='/'">Limpiar</button>
+            </div>
+        </form>
+
+        {% if result.error %}
+            <div class="error">
+                <h2>Error:</h2>
+                <p>{{ result.error }}</p>
+            </div>
+        {% else %}
+            {% if result.tokens %}
+                <div class="section">
+                    <h2>Tokens</h2>
+                    <table>
+                        <tr><th>Tipo</th><th>Valor</th></tr>
+                        {% for t in result.tokens %}
+                            <tr><td>{{ t[0] }}</td><td>{{ t[1] }}</td></tr>
+                        {% endfor %}
+                    </table>
+                </div>
+
+                <div class="section">
+                    <h2>AST (Árbol de Sintaxis)</h2>
+                    <ul>
+                        {% for node in result.ast %}
+                            <li>{{ node }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <h2>Tabla de Símbolos</h2>
+                    {% if result.symbols %}
+                        <table>
+                            <tr><th>Identificador</th><th>Tipo</th><th>Valor</th></tr>
+                            {% for name, info in result.symbols.items() %}
+                                <tr><td>{{ name }}</td><td>{{ info.type }}</td><td>{{ info.value }}</td></tr>
+                            {% endfor %}
+                        </table>
+                    {% else %}
+                        <p>No se generó tabla de símbolos.</p>
+                    {% endif %}
+                </div>
+
+                <div class="section">
+                    <h2>Código Intermedio</h2>
+                    <ul>
+                        {% for line in result.intermediate %}
+                            <li>{{ line }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>
